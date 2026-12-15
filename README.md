@@ -4,16 +4,21 @@ A supervised machine learning classifier that uses only the text of a URL. It co
 
 ## Setup
 
-Python 3.10+ recommended. From the project directory:
+Use the Python and package versions recorded in `model_metadata.json` where possible. From the project directory (Windows PowerShell):
 
 ```bash
-python -m pip install -r requirements.txt
-python train.py train
-python predict.py
-python predict.py "https://example.com"
+py -m pip install -r requirements.txt
+py predict.py
+py predict.py "https://example.com"
 ```
 
-The training script fetches UCI dataset 967 if a local CSV is absent. Alternatively, download the ZIP from the [official dataset page](https://archive.ics.uci.edu/dataset/967/phiusil+phishing+url+dataset), extract it, and place the CSV at `data/PhiUSIIL_Phishing_URL_Dataset.csv`, or use `python train.py train --csv PATH_TO_CSV`.
+Training is optional when the saved model is available. The training script can fetch UCI dataset 967 if a local CSV is absent. Alternatively, download the ZIP from the [official dataset page](https://archive.ics.uci.edu/dataset/967/phiusil+phishing+url+dataset), extract it, and place the CSV at `data/PhiUSIIL_Phishing_URL_Dataset.csv`, then run:
+
+```powershell
+py -u train.py train --csv "data/PhiUSIIL_Phishing_URL_Dataset.csv"
+```
+
+Using a local CSV avoids repeated downloads.
 
 ## Method
 
@@ -22,6 +27,51 @@ The training script fetches UCI dataset 967 if a local CSV is absent. Alternativ
 - Use a bundled Public Suffix List with private suffixes to group domains. Use GroupShuffleSplit with ten candidate splits per stage, selecting the closest match to target sample size and class balance without using model scores. Split into approximately 60% training, 20% validation and 20% final test; actual proportions depend on groups.
 - Compare TF-IDF and hybrid features with logistic regression C=1 and C=4. All preprocessing is fitted on the training subset. Select using validation F1, refit on training plus validation, and evaluate on the held-out test once.
 - Report accuracy, precision, recall, F1, ROC-AUC, average precision, and a majority-class baseline. The milestone requires strictly greater than 80% test accuracy.
+
+## Dataset and split statistics
+
+| Partition | URLs | Domain groups | Phishing proportion |
+|---|---:|---:|---:|
+| Cleaned dataset | 235,370 | 197,709 | 42.71% |
+| Training | 141,240 | 118,625 | 42.88% |
+| Validation | 46,767 | 39,542 | 42.13% |
+| Held-out test | 47,363 | 39,542 | 42.76% |
+
+Reported domain-group overlap: **0**.
+
+## Model selection
+
+The four configurations were compared using validation F1-score. The selected model was **Hybrid C=4**, which combines character-level TF-IDF (3–5 character n-grams) with 24 structural URL features and Logistic Regression.
+
+| Configuration | Accuracy | Precision | Recall | F1-score |
+|---|---:|---:|---:|---:|
+| **Hybrid C=4** | 99.73% | 99.98% | 99.37% | **99.67%** |
+| TF-IDF C=4 | 99.64% | 99.99% | 99.15% | 99.57% |
+| Hybrid C=1 | 99.60% | 99.98% | 99.08% | 99.53% |
+| TF-IDF C=1 | 99.55% | 100.00% | 98.94% | 99.47% |
+
+## Final held-out test results
+
+| Metric | Value |
+|---|---:|
+| Accuracy | **99.70%** |
+| Phishing precision | 100.00% (rounded) |
+| Phishing recall | 99.30% |
+| Phishing F1-score | 99.65% |
+| ROC-AUC | 0.9986 |
+| Average precision | 0.9990 |
+| Majority-class baseline accuracy | 57.24% |
+| Test samples | 47,363 |
+
+**Milestone 1 accuracy KPI (>80%): PASS**, by 19.70 percentage points. These are reported results on the held-out PhiUSIIL test partition, not estimates of accuracy on arbitrary internet URLs. Values are rounded as in the supplied evaluation output.
+
+### Evaluation plots
+
+![Confusion matrix](confusion_matrix.png)
+
+![Validation model comparison](model_comparison.png)
+
+Additional plots: [ROC curve](roc_curve.png) and [precision-recall curve](precision_recall_curve.png).
 
 ## Generated outputs
 
@@ -35,10 +85,10 @@ Run `python predict.py` from the project folder. Enter one URL at a time and typ
 
 ## Defense
 
-See [defense.pdf](defense.pdf) for the six-slide project presentation.
+See [defense.pdf](defense.pdf) for the six-slide project presentation. The interactive checker and presentation are the deliverables for Milestone 2.
 
 ## Dataset and limitations
 
 Prasad, A. & Chandra, S. (2024). PhiUSIIL Phishing URL (Website), UCI Machine Learning Repository, dataset 967. [Dataset](https://archive.ics.uci.edu/dataset/967/phiusil+phishing+url+dataset). CC BY 4.0. Related paper DOI: 10.1016/j.cose.2023.103545.
 
-This is an experimental URL-only classifier, not a production security service. It does not inspect page content, verify domain reputation, or guarantee safety. Domain separation reduces leakage but does not guarantee separation of phishing campaigns or generalization to future attacks. Probabilities are model estimates, not independently calibrated confidence scores.
+This is an experimental URL-only classifier, not a production security service. A manual test classified a GitHub URL as phishing, demonstrating that legitimate websites can be incorrectly flagged despite high held-out accuracy. Dataset collection and URL-format biases may contribute to this behavior; this cause has not been independently verified. Future work includes more diverse and recent data, independent external testing, and improved robustness to URL formats. It does not inspect page content, verify domain reputation, or guarantee safety. Domain separation reduces leakage but does not guarantee separation of phishing campaigns or generalization to future attacks. Probabilities are model estimates, not independently calibrated confidence scores.
