@@ -1,0 +1,29 @@
+{
+  "dataset": "UCI 967 PhiUSIIL",
+  "seed": 42,
+  "selected_model": "Hybrid C=4",
+  "metrics": {
+    "accuracy": 0.9969807655765048,
+    "precision": 0.9999502784407319,
+    "recall": 0.9929886930331309,
+    "f1": 0.9964573268921095,
+    "roc_auc": 0.9986392514623615,
+    "average_precision": 0.9989511214086679,
+    "majority_baseline_accuracy": 0.5723877288178536
+  },
+  "sizes": {
+    "train": 141240,
+    "validation": 46767,
+    "test": 47363
+  },
+  "clean_data_sha256": "57e1e7785379ece547655468808ce1c378e305c56f1eea31ff7aee39fcee7052",
+  "versions": {
+    "scikit-learn": "1.10.0",
+    "numpy": "2.5.3",
+    "pandas": "3.0.6",
+    "joblib": "1.6.0",
+    "matplotlib": "3.11.2",
+    "tldextract": "5.4.0",
+    "ucimlrepo": "0.0.7"
+  }
+}
